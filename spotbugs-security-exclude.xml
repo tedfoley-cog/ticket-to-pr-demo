@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Suppress informational, non-actionable FindSecBugs notices so the security
+     gate reports only real vulnerabilities. SPRING_ENDPOINT just flags that a
+     class is a controller; it is not a finding to remediate. -->
+<FindBugsFilter>
+  <Match>
+    <Bug pattern="SPRING_ENDPOINT"/>
+  </Match>
+</FindBugsFilter>

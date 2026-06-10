@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ticket-to-PR — Demo Flow</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #f5f7fa;
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      text-align: center;
+      padding: 2rem 1rem 1.75rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,.15);
+    }
+    header h1 {
+      font-size: clamp(1.4rem, 3vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    header p {
+      margin-top: .5rem;
+      font-size: .95rem;
+      color: #94a3b8;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1200px;
+      padding: 2rem 1rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    #flowchart { width: 100%; overflow-x: auto; }
+    .mermaid svg { margin: 0 auto; display: block; }
+
+    .legend {
+      width: 100%;
+      max-width: 1200px;
+      padding: 0 1rem 2.5rem;
+    }
+    .legend-inner {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1.25rem 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    .legend-title {
+      font-weight: 600;
+      font-size: .85rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: #64748b;
+      margin-right: .5rem;
+    }
+    .legend-item { display: flex; align-items: center; gap: .45rem; font-size: .85rem; color: #334155; }
+    .legend-swatch { width: 16px; height: 16px; border-radius: 4px; flex-shrink: 0; border: 1px solid rgba(0,0,0,.1); }
+
+    footer {
+      width: 100%;
+      text-align: center;
+      padding: 1rem;
+      font-size: .8rem;
+      color: #94a3b8;
+      border-top: 1px solid #e2e8f0;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Ticket-to-PR &mdash; Demo Flow</h1>
+    <p>From a Jira requirement to a validated, CI/CD-ready pull request, with the human in the loop</p>
+  </header>
+
+  <main>
+    <div id="flowchart">
+      <pre class="mermaid">
+%%{init: {
+  'theme': 'base',
+  'themeVariables': {
+    'primaryColor':      '#dbeafe',
+    'primaryTextColor':  '#1e293b',
+    'primaryBorderColor':'#3b82f6',
+    'lineColor':         '#64748b',
+    'fontSize':          '15px'
+  },
+  'flowchart': {
+    'useMaxWidth': false,
+    'htmlLabels': false,
+    'padding': 18,
+    'nodeSpacing': 45,
+    'rankSpacing': 50
+  }
+}}%%
+
+flowchart TD
+  JIRA[Jira Ticket GTM-64]
+  PROMPT[Prompt Devin]
+  READ[Read Ticket and DoD Knowledge]
+  IMPL[Generate Code and Tests]
+  GATES{Validate Before PR}
+  COV[Coverage Gate - JaCoCo]
+  SAST[Security Gate - FindSecBugs]
+  FIX[Remediate SQL Injection]
+  PR[Open Pull Request]
+  CI[CI - Build, Sonar, Veracode, Docker]
+  REVIEW[Devin Review and Human Review]
+  MERGE[Human Merges]
+
+  JIRA --> PROMPT
+  PROMPT --> READ
+  READ --> IMPL
+  IMPL --> GATES
+  GATES --> COV
+  GATES --> SAST
+  SAST -->|critical finding| FIX
+  COV --> PR
+  FIX --> PR
+  PR --> CI
+  CI --> REVIEW
+  REVIEW --> MERGE
+
+  classDef trigger fill:#fef3c7,stroke:#d97706,color:#1e293b;
+  classDef devin fill:#dbeafe,stroke:#3b82f6,color:#1e293b;
+  classDef gate fill:#fee2e2,stroke:#dc2626,color:#1e293b;
+  classDef output fill:#dcfce7,stroke:#16a34a,color:#1e293b;
+
+  class JIRA trigger;
+  class PROMPT,READ,IMPL,FIX devin;
+  class GATES,COV,SAST gate;
+  class PR,CI,REVIEW,MERGE output;
+      </pre>
+    </div>
+  </main>
+
+  <div class="legend">
+    <div class="legend-inner">
+      <span class="legend-title">Legend</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#fef3c7"></span>Trigger (Jira ticket)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#dbeafe"></span>Devin action (live session)</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#fee2e2"></span>Quality / security gate</span>
+      <span class="legend-item"><span class="legend-swatch" style="background:#dcfce7"></span>Output / governance</span>
+    </div>
+  </div>
+
+  <footer>
+    Devin runs the work end-to-end; humans review and merge. &middot; ticket-to-pr-demo
+  </footer>
+
+  <script type="module">
+    import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+    mermaid.initialize({
+      startOnLoad: true,
+      securityLevel: 'loose',
+      flowchart: { htmlLabels: false, curve: 'basis', useMaxWidth: false }
+    });
+  </script>
+</body>
+</html>
